@@ -279,6 +279,70 @@
 .done-actions .btn.ghost:hover {
   background: rgba(27, 34, 28, .06);
 }
+
+/* ---------- v6: Projekte & Holzbau 4.0 Übersicht auf der Landingpage ---------- */
+.home-proj {
+  border-top: 1px solid var(--calm-line-dark);
+}
+.home-proj-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+.hp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.hp-img {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .04);
+}
+.hp-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .45s ease;
+}
+.hp-card:hover .hp-img img {
+  transform: scale(1.04);
+}
+.hp-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hp-meta small {
+  font-family: "Inter Tight", var(--body);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--green-soft);
+}
+.hp-meta b {
+  font-family: "Instrument Serif", var(--serif);
+  font-weight: 400;
+  font-size: clamp(22px, 1.8vw, 28px);
+  line-height: 1.15;
+  color: #f4f1ea;
+}
+@media (max-width: 960px) {
+  .home-proj-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .home-proj-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .dd-panel a.active b {
   color: var(--green-soft);
 }

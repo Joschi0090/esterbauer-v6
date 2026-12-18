@@ -3225,6 +3225,15 @@ ${ebBlock('Portfolio · 03','Vielfalt im <em>Holzbau.</em>',EB_BLOCKS.b3,false,f
   <div class="btns" style="margin-top:20px"><a class="btn" href="/ueber-uns">Über uns ${arr}</a><a class="btn" href="/projekte">Projekte &amp; Holzbau 4.0</a></div></div>
 </div></section>
 ${FACTS()}
+${railSection()}
+<section class="section home-proj" id="projekte-ueberblick"><div class="wrap">
+  <div class="grid2" style="align-items:end;margin-bottom:clamp(28px,4vw,52px)">
+    <div class="reveal"><span class="eyebrow">Projekte &amp; Holzbau 4.0 · Werk Furkern</span><h2 class="h-l">Schneller bauen.<br><em>Wirtschaftlich skaliert.</em></h2></div>
+    <div class="reveal"><p class="lead mute">Serielle Sanierung, Holzhybrid, Aufstockung, Modulbau, Doppelhäuser und Firmengebäude – millimetergenau vorgefertigt in Moosdorf.</p><div class="btns" style="margin-top:18px"><a class="btn" href="/projekte">Alle Projekte &amp; Holzbau 4.0 ${arr}</a></div></div>
+  </div>
+  <div class="home-proj-grid">${PROJ.map(([href,t,k,imgKey],i)=>`<a class="hp-card reveal" style="--d:${(i%3)*.06}s" href="${href.startsWith('#')?'/projekte'+href:'/'+href}"><span class="hp-img"><img src="${im(imgKey)}" alt="${t.replace(/&amp;/g,'&')}" loading="lazy"></span><span class="hp-meta"><small>0${i+1} · ${k}</small><b>${t}</b></span></a>`).join('')}</div>
+</div></section>
+${refStrip(REFS.filter(r=>r.video||/Doppel|Mehr|Wohn|Gewerb|Firm/i.test(r.typ)).concat(REFS.filter(r=>r.imgs.length&&!/Doppel|Mehr|Wohn|Gewerb|Firm/i.test(r.typ))).slice(0,6),'Projekt-Referenzen','Gebaut, übergeben, <em>bezogen.</em>')}
 ${ctaBlock(true)}`;
 document.addEventListener('click',e=>{const sb=e.target.closest&&e.target.closest('#openScrollBtn');if(sb){const sec=sb.closest('.s-open');const y=sec?(sec.offsetTop+Math.max(innerHeight,sec.offsetHeight-innerHeight)*.96):innerHeight;if(typeof lenis!=='undefined'&&lenis)lenis.scrollTo(y,{duration:1.8});else scrollTo({top:y,behavior:'smooth'});return}const j=e.target.closest&&e.target.closest('[data-jump]');if(!j)return;const el=document.getElementById(j.dataset.jump);if(!el)return;e.preventDefault();const y=el.classList.contains('s-mask')?(el.getBoundingClientRect().top+scrollY+innerHeight*.15):(el.getBoundingClientRect().top+scrollY-136);(typeof lenis!=='undefined'&&lenis)?lenis.scrollTo(y,{duration:1.2}):scrollTo({top:y,behavior:'smooth'})});
 const segRow=(k,ey,t,alt,x,i,n,href,btn)=>`<div class="hrow st${i%2?' rev':''}"><span class="hrow-img" data-zoom="${k}"><img src="${im(k)}" alt="${alt}" data-par></span><div class="hrow-t"><span class="n">0${i+1} <i>/ 0${n}</i></span><span class="k">${ey}</span><h3 class="t" data-split>${t}</h3><p class="p">${x}</p>${href?`<a class="btn" href="/${href}">${btn} ${arr}</a>`:''}</div></div>`;
