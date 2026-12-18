@@ -2318,6 +2318,7 @@ function route(){
   if(navigated){const h1=app.querySelector('h1');if(h1){h1.tabIndex=-1;h1.focus({preventScroll:true})}}navigated=true;
   $('#mbar').classList.toggle('hide',a==='kontakt');
   $$('#navList a').forEach(x=>x.classList.toggle('active',x.dataset.r===a));
+  nav.classList.remove('away');
   nav.classList.toggle('solid',['kontakt','impressum','datenschutz','konfigurator','rundgang'].includes(a));
   $$('.segs a, .nav-dd > .nav-dd-head > a, .segs-m a').forEach(x=>x.classList.toggle('on',x.dataset.seg===SEGOF(a,b)));
   $$('.nav-dd .dd-panel a').forEach(x=>x.classList.toggle('active',(x.getAttribute('href')||'').replace(/^#/,'')==='/'+(b?a+'/'+b:a)));

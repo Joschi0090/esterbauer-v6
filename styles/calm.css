@@ -369,7 +369,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
   transition: color .2s ease, transform .2s ease;
+}
+.hp-go svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  display: block;
 }
 .hp-card:hover .hp-go,
 .hp-card:focus-visible .hp-go {
