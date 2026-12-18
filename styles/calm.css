@@ -405,6 +405,31 @@
   flex: 0 0 14px;
   display: block;
 }
+
+/* ---------- v6 Final Polish: Dark-Mode Kontrastfallen auf Unterseiten & im Formular ---------- */
+.section.light .way .num {
+  color: rgba(244, 241, 234, .92) !important;
+}
+.checklist li span {
+  color: rgba(244, 241, 234, .78) !important;
+}
+.checklist li::before {
+  border-color: var(--green-soft) !important;
+}
+.section.light .legal a,
+.section.light a[style*="--green-deep"],
+.check .note a {
+  color: var(--green-soft) !important;
+}
+.check .err {
+  color: #ff9c8a !important;
+}
+.check .sum dt {
+  color: rgba(244, 241, 234, .72) !important;
+}
+.s-voices.light .vo-bar {
+  background: rgba(244, 241, 234, .18) !important;
+}
 .hp-card:hover .hp-go,
 .hp-card:focus-visible .hp-go {
   color: var(--green-soft);
