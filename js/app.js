@@ -202,7 +202,7 @@ const STAT=[['w_rahmen','Holzrahmen nach CAD','Auf dem Fertigungstisch entsteht 
  ['w_putz','Fassade & Putzgrund','Die Außenwände verlassen unsere Produktion fertig verspachtelt oder mit montierter Holzschalung.','Verspachtelte Außenwand mit Fenster- und Türelementen in der Halle'],
  ['w_lkw','Just-in-time auf den Bau','Fertige Wand-, Decken- und Dachelemente gehen verladen per Lkw termingenau an den Kran auf Ihrer Baustelle.','Fertiges Wandelement mit Fenstern auf dem Lkw in der Halle']];
 const railSection=()=>`<section class="s-rail light" data-scene><div class="pin">
-  <div class="rail-head wrap"><div><span class="eyebrow">Vorfertigung · Furkern bei Moosdorf</span><h2 class="h-m">So entsteht <em>Ihr Holzhaus.</em></h2></div><span class="cnt"><b class="rail-n">01</b> / 06 · wettergeschützt gefertigt</span></div>
+  <div class="rail-head wrap"><div><span class="eyebrow">Vorfertigung · Furkern bei Moosdorf</span><h2 class="h-m">So entsteht <em>Ihr Holzhaus.</em></h2></div><span class="cnt"><b class="rail-n">01</b> / 06 · weiter scrollen →</span></div>
   <div class="track">${STAT.map(([k,t,x,alt],i)=>`<figure><div class="ph" data-zoom="${k}"><img src="${im(k)}" alt="${alt}"></div><figcaption><span>0${i+1}</span><b>${t}</b><p>${x}</p></figcaption></figure>`).join('')}
    <div class="end"><h3>Und dann versetzt <em>der Kran.</em></h3><a class="btn solid" href="/ablauf">Ablauf &amp; 3D-Montage ansehen ${arr}</a></div></div>
   <div class="rail-bar"><i></i></div>
@@ -2282,7 +2282,11 @@ function initTour(){
 const app=$('#app'),nav=$('#nav');
 let cleanup=[];
 function route(){
-  const h=(LIVE?location.pathname.replace(/^\//,''):location.hash.replace(/^#\/?/,'')).replace(/\/$/,'');let [a,b]=h.split('/');
+  const raw=LIVE?(location.pathname.replace(/^\//,'')):(location.hash.replace(/^#\/?/,''));
+  const [pathPart,hashPart]=raw.split('#');
+  const h=pathPart.replace(/\/$/,'');
+  const anchor=LIVE?(location.hash.slice(1)):(hashPart||'');
+  let [a,b]=h.split('/');
   let html,key=a||'home';
   if(!a)html=P.home();
   else if(a==='privat')html=P.privat();
@@ -2306,8 +2310,11 @@ function route(){
   app.innerHTML=html.replace(/<img (?![^>]*(?:loading=|fetchpriority=))/g,'<img loading="lazy" decoding="async" ').replace(/<img [^>]*>/g,tag=>{const mm=tag.match(/src="media\/([\w-]+)\.webp"/);if(!mm||!XLK.has(mm[1]))return tag;const k=mm[1],full=/fetchpriority|class="poster"|data-parallax|data-par|data-full/.test(tag);const w=IMW[k],set=[`media/${k}.webp ${w[0]}w`];if(w[1])set.push(`media/${k}-l.webp ${w[1]}w`);set.push(`media/${k}-xl.webp ${w[2]}w`);return tag.replace('<img ',`<img srcset="${set.join(', ')}" sizes="${full?'100vw':'(max-width:760px) 100vw, (max-width:1360px) 50vw, 680px'}" `)});
   $$('img',app).forEach(i=>{const k=(i.getAttribute('src')||'').replace(/^media\/|\.webp$/g,'');const t=STOCK.has(k)?'Stockfoto':RENDER.has(k)?'Visualisierung':'';if(t&&i.parentElement){i.parentElement.classList.add('flag-img');i.parentElement.dataset.flag=t}});
   app.className=key;
-  if(typeof lenis!=='undefined'&&lenis){try{lenis.scrollTo(0,{immediate:true})}catch(e){}}
-  window.scrollTo({top:0,left:0,behavior:'instant'});
+  window.__PENDING_ANCHOR=anchor||'';
+  if(!anchor){
+    if(typeof lenis!=='undefined'&&lenis){try{lenis.scrollTo(0,{immediate:true})}catch(e){}}
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+  }
   if(navigated){const h1=app.querySelector('h1');if(h1){h1.tabIndex=-1;h1.focus({preventScroll:true})}}navigated=true;
   $('#mbar').classList.toggle('hide',a==='kontakt');
   $$('#navList a').forEach(x=>x.classList.toggle('active',x.dataset.r===a));
@@ -2318,6 +2325,10 @@ function route(){
   if(typeof rewriteLinks==='function')rewriteLinks(app);
   setMenu(false);
   if(!window.__PRE)init();
+  if(anchor){
+    const scrollToAnchor=()=>{const el=document.getElementById(anchor);if(!el)return;const y=Math.max(0,el.getBoundingClientRect().top+scrollY-140);if(typeof lenis!=='undefined'&&lenis){try{lenis.scrollTo(y,{immediate:true})}catch(e){window.scrollTo({top:y,behavior:'instant'})}}else window.scrollTo({top:y,behavior:'instant'});window.__PENDING_ANCHOR=''};
+    requestAnimationFrame(()=>{scrollToAnchor();setTimeout(scrollToAnchor,180)});
+  }
   setMeta(key,a,b);
 }
 addEventListener('hashchange',()=>{if(LIVE&&location.hash.startsWith('#/')){history.replaceState({},'','/'+location.hash.slice(2));}route()});
@@ -3231,14 +3242,14 @@ ${railSection()}
     <div class="reveal"><span class="eyebrow">Projekte &amp; Holzbau 4.0 · Werk Furkern</span><h2 class="h-l">Schneller bauen.<br><em>Wirtschaftlich skaliert.</em></h2></div>
     <div class="reveal"><p class="lead mute">Serielle Sanierung, Holzhybrid, Aufstockung, Modulbau, Doppelhäuser und Firmengebäude – millimetergenau vorgefertigt in Moosdorf.</p><div class="btns" style="margin-top:18px"><a class="btn" href="/projekte">Alle Projekte &amp; Holzbau 4.0 ${arr}</a></div></div>
   </div>
-  <div class="home-proj-grid">${PROJ.map(([href,t,k,imgKey],i)=>`<a class="hp-card reveal" style="--d:${(i%3)*.06}s" href="${href.startsWith('#')?'/projekte'+href:'/'+href}"><span class="hp-img"><img src="${im(imgKey)}" alt="${t.replace(/&amp;/g,'&')}" loading="lazy"></span><span class="hp-meta"><small>0${i+1} · ${k}</small><b>${t}</b></span></a>`).join('')}</div>
+  <div class="home-proj-grid">${PROJ.map(([href,t,k,imgKey],i)=>`<a class="hp-card reveal" style="--d:${(i%3)*.06}s" href="${href.startsWith('#')?'/projekte'+href:'/'+href}"><span class="hp-img"><img src="${im(imgKey)}" alt="${t.replace(/&amp;/g,'&')}" loading="lazy"></span><span class="hp-meta"><small>0${i+1} · ${k}</small><b>${t}</b><span class="hp-go">Details ansehen ${arr}</span></span></a>`).join('')}</div>
 </div></section>
 ${refStrip(REFS.filter(r=>r.video||/Doppel|Mehr|Wohn|Gewerb|Firm/i.test(r.typ)).concat(REFS.filter(r=>r.imgs.length&&!/Doppel|Mehr|Wohn|Gewerb|Firm/i.test(r.typ))).slice(0,6),'Projekt-Referenzen','Gebaut, übergeben, <em>bezogen.</em>')}
 ${ctaBlock(true)}`;
 document.addEventListener('click',e=>{const sb=e.target.closest&&e.target.closest('#openScrollBtn');if(sb){const sec=sb.closest('.s-open');const y=sec?(sec.offsetTop+Math.max(innerHeight,sec.offsetHeight-innerHeight)*.96):innerHeight;if(typeof lenis!=='undefined'&&lenis)lenis.scrollTo(y,{duration:1.8});else scrollTo({top:y,behavior:'smooth'});return}const j=e.target.closest&&e.target.closest('[data-jump]');if(!j)return;const el=document.getElementById(j.dataset.jump);if(!el)return;e.preventDefault();const y=el.classList.contains('s-mask')?(el.getBoundingClientRect().top+scrollY+innerHeight*.15):(el.getBoundingClientRect().top+scrollY-136);(typeof lenis!=='undefined'&&lenis)?lenis.scrollTo(y,{duration:1.2}):scrollTo({top:y,behavior:'smooth'})});
 const segRow=(k,ey,t,alt,x,i,n,href,btn)=>`<div class="hrow st${i%2?' rev':''}"><span class="hrow-img" data-zoom="${k}"><img src="${im(k)}" alt="${alt}" data-par></span><div class="hrow-t"><span class="n">0${i+1} <i>/ 0${n}</i></span><span class="k">${ey}</span><h3 class="t" data-split>${t}</h3><p class="p">${x}</p>${href?`<a class="btn" href="/${href}">${btn} ${arr}</a>`:''}</div></div>`;
-const refStrip=(list,ey,h)=>`<section class="section s-refs"><div class="wrap refs-head"><div><span class="eyebrow">${ey}</span><h2 class="h-l">${h}</h2></div><div><a class="btn" href="/referenzen">Alle Referenzen ${arr}</a></div></div>
-  <div class="refs-strip" data-drag tabindex="0" role="region" aria-label="Referenzprojekte, seitlich scrollbar">${list.map((r,i)=>`<a class="rf" href="/referenzen/${r.slug}" draggable="false"><span class="rf-img"><img src="${im(r.video?'oposter':r.imgs[0])}" alt="${r.fam}, ${r.ort}" draggable="false"></span><span class="rf-k">0${i+1} ${r.fam===r.typ?'':' · '+r.typ}</span><span class="rf-t">${r.fam}</span><span class="rf-o">${r.ort}</span></a>`).join('')}<a class="rf rf-end" href="/referenzen"><span class="rf-t">Alle <em>Referenzen</em></span><span class="nxt-go">${arr}</span></a></div></section>`;
+const refStrip=(list,ey,h)=>`<section class="section s-refs"><div class="wrap refs-head"><div><span class="eyebrow">${ey}</span><h2 class="h-l">${h}</h2></div><div class="refs-controls"><span class="refs-hint">Ziehen oder klicken →</span><div class="refs-arrows"><button type="button" class="refs-arr" data-rdir="-1" aria-label="Vorherige Referenzen">←</button><button type="button" class="refs-arr" data-rdir="1" aria-label="Nächste Referenzen">→</button></div><a class="btn" href="/referenzen">Alle Referenzen ${arr}</a></div></div>
+  <div class="refs-strip" data-drag tabindex="0" role="region" aria-label="Referenzprojekte, seitlich scrollbar">${list.map((r,i)=>`<a class="rf" href="/referenzen/${r.slug}" draggable="false"><span class="rf-img"><img src="${im(r.video?'oposter':r.imgs[0])}" alt="${r.fam}, ${r.ort}" draggable="false"></span><span class="rf-k">0${i+1} ${r.fam===r.typ?'':' · '+r.typ}</span><span class="rf-t">${r.fam}</span><span class="rf-o">${r.ort} <i class="rf-go" aria-hidden="true">→</i></span></a>`).join('')}<a class="rf rf-end" href="/referenzen"><span class="rf-t">Alle <em>Referenzen</em></span><span class="nxt-go">${arr}</span></a></div></section>`;
 P.architekten=()=>`${phero('r_duelger1','<span>Architektur</span>','Ihr Entwurf, <em>präzise in Holz gebaut.</em>','Wir übersetzen anspruchsvolle Architektur in ausführbare Werkplanung und maßgefertigte Holzelemente – trocken vorproduziert in Furkern, termintreu montiert in Österreich und Bayern.')}
 <section class="section light"><div class="wrap">
   <div class="grid2" style="align-items:end;margin-bottom:clamp(36px,5vw,80px)"><div class="reveal"><span class="eyebrow">Architektur · Partnerschaft auf Augenhöhe</span><h2 class="h-l">Was wir im Bereich Architektur <em>übernehmen.</em></h2></div><p class="lead mute reveal">Sie gestalten Raum und Proportion – wir sichern Bauphysik, Detailanschlüsse, Vorfertigung und Montage. Ohne Qualitätsverlust zwischen Plan und Baustelle.</p></div>
@@ -3258,7 +3269,7 @@ P.architekten=()=>`${phero('r_duelger1','<span>Architektur</span>','Ihr Entwurf,
 </div></section>
 ${refStrip(REFS.filter(r=>r.imgs.length).slice(0,6),'Umgesetzte Entwürfe','Vom Plan <em>in die Wirklichkeit.</em>')}
 ${ctaBlock(false)}${nextB('projekte','Nächster Bereich','Projekte & Holzbau 4.0','dop3')}`;
-const PROJ=[['#h40-0','Serielle Sanierung','Holzbau 4.0 · Bestand','h40_3'],['#h40-1','Holzhybridbau','Holzbau 4.0 · Mehrgeschoßig','h40_2'],['#h40-2','Aufstockung &amp; Nachverdichtung','Holzbau 4.0 · Bestand','h40_5'],['#h40-3','Modulbauweise','Holzbau 4.0 · Serie','w_wand'],['haeuser/doppel-reihenhaus','Doppel- &amp; Reihenhäuser','Wohnbau','dop3'],['haeuser/firmengebaeude','Firmen- &amp; Funktionsgebäude','Gewerbe &amp; Kommunen','furkern']];
+const PROJ=[['#h40-0','Serielle Sanierung','Holzbau 4.0 · Bestand','h40_3'],['#h40-1','Holzhybridbau','Holzbau 4.0 · Mehrgeschoßig','h40_2'],['#h40-2','Aufstockung &amp; Nachverdichtung','Holzbau 4.0 · Bestand','h40_5'],['#h40-3','Modulbauweise','Holzbau 4.0 · Serie','w_wand'],['haeuser/doppel-reihenhaus','Doppel- &amp; Reihenhäuser','Wohnbau','dop2'],['haeuser/firmengebaeude','Firmen- &amp; Funktionsgebäude','Gewerbe &amp; Kommunen','furkern']];
 P.projekte=()=>`${phero('w_wand','<span>Projekte &amp; Holzbau 4.0</span>','Vorfertigung, <em>wirt&shy;schaftlich skaliert.</em>','Serielle Sanierung, Holzhybrid, Aufstockung, Doppelhäuser und Firmengebäude – termintreu ab Werk Furkern.')}
 <section class="section light s-show" id="holzbau-4-0"><div class="wrap">
   <div class="grid2" style="align-items:end;margin-bottom:clamp(28px,4vw,52px)"><div><span class="eyebrow">Holzbau 4.0 · Vier Bauweisen</span><h2 class="h-l">Schneller bauen. <em>Weniger versiegeln.</em></h2></div><div class="btns" style="justify-self:end"><a class="btn" href="/haeuser/doppel-reihenhaus">Doppel- &amp; Reihenhaus ${arr}</a><a class="btn" href="/haeuser/firmengebaeude">Firmengebäude ${arr}</a></div></div>
@@ -3325,7 +3336,7 @@ const CT={haeuser:'Häuser','weg-zum-haus':'Ihr Weg',konfigurator:'Konfigurator'
 function splitWords(el){if(el.dataset.sw)return;el.dataset.sw=1;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){if(!c.textContent.trim())return;const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(' '));return}const o=document.createElement('span');o.className='w';const i=document.createElement('span');i.textContent=t;o.appendChild(i);f.appendChild(o)});c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR'&&c.tagName!=='SVG'&&!c.classList.contains('w'))walk(c)})};walk(el);const ws=$$('.w',el);ws.forEach((w,i)=>w.style.setProperty('--i',i));el.style.setProperty('--n',ws.length)}
 function initB(){
   if(window.__PRE)return;
-  if(lenis)lenis.scrollTo(0,{immediate:true,force:true});
+  if(lenis&&!window.__PENDING_ANCHOR)lenis.scrollTo(0,{immediate:true,force:true});
   navTall=!!$('.phero,.s-hero',app);
   // Überschriften: Wörter steigen aus der Zeile (Hero-H1 bleibt ab 0ms sichtbar, nie versteckt!)
   $$('h1,h2,[data-split]',app).forEach(h=>{if(h.closest('[data-nosplit],.phero,.b3,.ctl,.tourpage,.lightbox')||h.hasAttribute('data-nosplit')||h.id||h.querySelector('[id]'))return;splitWords(h);h.classList.add('rise')});
@@ -3394,7 +3405,8 @@ function initB(){
   $$('[data-drag]',app).forEach(st=>{let down=false,sx=0,sl=0,moved=0,vx=0,lx=0,raf=0;st.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=0;sx=lx=e.clientX;sl=st.scrollLeft;vx=0;cancelAnimationFrame(raf);st.classList.add('drag')});
     const mv=e=>{if(!down)return;const dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));vx=e.clientX-lx;lx=e.clientX;st.scrollLeft=sl-dx};const up=()=>{if(!down)return;down=false;st.classList.remove('drag');const gl=()=>{vx*=.94;st.scrollLeft-=vx;if(Math.abs(vx)>.4)raf=requestAnimationFrame(gl)};gl()};
     addEventListener('pointermove',mv);addEventListener('pointerup',up);cleanup.push(()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);cancelAnimationFrame(raf)});
-    st.addEventListener('click',e=>{if(moved>8){e.preventDefault();e.stopPropagation()}},true)});
+    st.addEventListener('click',e=>{if(moved>8){e.preventDefault();e.stopPropagation()}},true);
+    const sec=st.closest('.s-refs');if(sec){$$('.refs-arr',sec).forEach(btn=>btn.addEventListener('click',()=>{st.scrollBy({left:(+btn.dataset.rdir||1)*Math.min(440,innerWidth*.72),behavior:'smooth'})}))}});
   // Kundenstimmen: eine große Stimme, wechselt von selbst
   $$('[data-voices]',app).forEach(vo=>{const fs=$$('figure',vo),sec=vo.closest('section'),c=$('.vo-c',sec),bar=$('.vo-bar i',sec);let i=0,t=0,hold=false;const show=n=>{i=(n+fs.length)%fs.length;fs.forEach((f,k)=>f.classList.toggle('on',k===i));c.textContent='0'+(i+1)+' / 0'+fs.length;if(bar){bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''}};
     $$('[data-vo]',sec).forEach(b=>b.onclick=()=>{show(i+ +b.dataset.vo);clearInterval(t);t=0;sec.classList.add('manual')});
@@ -3403,7 +3415,7 @@ function initB(){
 }
 /* Seitenwechsel: Vorhang fährt von unten zu, dann wird getauscht */
 const go0=go;let goBusy=false;
-const goB=path=>{closeAllDropdowns();setMenu(false);const key=path.replace(/^#?\/?/,'').split('/')[0];const cu=$('#curtain');if(reduce||!cu||window.__PRE){go0(path);return}if(goBusy)return;goBusy=true;$('span',cu).textContent=CT[key]||'Esterbauer';document.body.classList.remove('pt-out');document.body.classList.add('pt-in');setTimeout(()=>{go0(path);requestAnimationFrame(()=>{document.body.classList.remove('pt-in');document.body.classList.add('pt-out');goBusy=false;setTimeout(()=>document.body.classList.remove('pt-out'),950)})},420)};
+const goB=path=>{closeAllDropdowns();setMenu(false);const key=path.replace(/^#?\/?/,'').split('#')[0].split('/')[0];const cu=$('#curtain');if(reduce||!cu||window.__PRE){go0(path);return}if(goBusy)return;goBusy=true;$('span',cu).textContent=CT[key]||'Esterbauer';document.body.classList.remove('pt-out');document.body.classList.add('pt-in');setTimeout(()=>{go0(path);requestAnimationFrame(()=>{document.body.classList.remove('pt-in');document.body.classList.add('pt-out');goBusy=false;setTimeout(()=>document.body.classList.remove('pt-out'),950)})},420)};
 /* einmalig: Auftakt, Zeiger, Menüvorschau, weiches Scrollen */
 (function bootB(){
   if(window.__PRE)return;
@@ -3429,7 +3441,7 @@ $$('.nav-dd').forEach(dd=>{
   }
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.nav-dd'))closeAllDropdowns()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAllDropdowns();setMenu(false)}});
-{const bar=$('#v6Progress');if(bar){let raf=0;const upd=()=>{raf=0;const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);bar.style.transform=`scaleX(${Math.min(1,Math.max(0,scrollY/max)).toFixed(4)})`};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd,{passive:true});addEventListener('hashchange',()=>requestAnimationFrame(upd));upd()}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const openDd=document.activeElement&&document.activeElement.closest?document.activeElement.closest('.nav-dd'):null;const tg=openDd&&openDd.querySelector('.dd-toggle');closeAllDropdowns();if(tg)tg.focus();setMenu(false)}});
+{const bar=$('#v6Progress');if(bar){let raf=0;const upd=()=>{raf=0;const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);bar.style.transform=`scaleX(${Math.min(1,Math.max(0,scrollY/max)).toFixed(4)})`};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd,{passive:true});addEventListener('hashchange',()=>requestAnimationFrame(upd));addEventListener('popstate',()=>requestAnimationFrame(upd));upd()}}
 route();
 })();
