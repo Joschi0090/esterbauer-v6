@@ -430,6 +430,36 @@
 .s-voices.light .vo-bar {
   background: rgba(244, 241, 234, .18) !important;
 }
+
+/* ---------- v6: 3D-Konfigurator Kopfbereich kompakt & above-the-fold ---------- */
+main.konfigurator .kpage {
+  padding-top: calc(var(--nav-h) + 56px) !important;
+}
+.kpage-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: end;
+  gap: clamp(20px, 3.5vw, 56px);
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+.kpage-h {
+  font-size: clamp(40px, 4.2vw, 64px) !important;
+  line-height: 1.02 !important;
+  margin-bottom: 0 !important;
+}
+.kpage-head .lead.mute {
+  margin: 0 !important;
+  font-size: clamp(15px, 1.05vw, 17px) !important;
+  line-height: 1.55 !important;
+  color: rgba(244, 241, 234, .82) !important;
+}
+@media (max-width: 960px) {
+  .kpage-head {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+}
 .hp-card:hover .hp-go,
 .hp-card:focus-visible .hp-go {
   color: var(--green-soft);
